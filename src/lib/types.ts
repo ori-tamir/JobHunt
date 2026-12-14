@@ -15,6 +15,7 @@ export type Topic = {
   all_roles: boolean;
   sort_order: number;
   why_it_matters: string | null;
+  domain_id?: number | null;
   domain: { name_he: string; sort_order: number } | null;
   roles: { id: number; name_he: string }[];
 };
@@ -33,6 +34,9 @@ export type Task = {
   note_he: string | null;
   languages: string[];
   est_minutes: number | null;
+  /** false when the weekly check found the link broken; such tasks are hidden from students */
+  link_ok?: boolean | null;
+  link_checked_at?: string | null;
 };
 
 export type Progress = {

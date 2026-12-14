@@ -130,3 +130,34 @@ export function matchJobDescription(
   topics.sort((a, b) => order[a.weight] - order[b.weight] || b.score - a.score);
   return { topics, role };
 }
+
+// Common acronyms in job ads that are not study topics.
+const NOT_TOPICS = new Set(
+  ["BSC", "MSC", "PHD", "BA", "MA", "EE", "CE", "CS", "HR", "GPA", "USA", "US", "IL", "LTD", "INC", "TBD", "FAQ", "CV", "PM", "AM", "ASAP", "EOE", "R&D", "OK", "FTE", "WFH"].map((s) => s.toLowerCase()),
+);
+
+const KNOWN_TERMS = new Set(
+  [...Object.values(TOPIC_KEYWORDS), ...Object.values(ROLE_KEYWORDS)].flat().map((t) => t.toLowerCase()),
+);
+
+/**
+ * Technical-looking terms in a job description that no topic keyword covers:
+ * acronyms (UVM, AXI), mixed case (PyTorch, SystemVerilog) and terms with digits (DDR5).
+ * Admins see them as suggestions for new topics or keywords.
+ */
+export function unmatchedTerms(text: string): string[] {
+  const found = new Map<string, string>();
+  const re = /(^|[^A-Za-z0-9])([A-Za-z][A-Za-z0-9+#&./-]{1,29})(?![A-Za-z0-9])/g;
+  for (const m of text.matchAll(re)) {
+    // "GPUs" -> "GPU"
+    const raw = m[2].replace(/[./-]+$/, "").replace(/^([A-Z]{2,})s$/, "$1");
+    const lower = raw.toLowerCase();
+    const acronym = /^[A-Z][A-Z0-9+#&]{1,7}$/.test(raw);
+    const mixed = /[a-z][A-Z]/.test(raw) || /^[A-Z]{2,}[a-z]/.test(raw);
+    const digits = /[A-Za-z]\d|\d[A-Za-z]/.test(raw);
+    if (!(acronym || mixed || digits)) continue;
+    if (NOT_TOPICS.has(lower) || KNOWN_TERMS.has(lower)) continue;
+    if (!found.has(lower)) found.set(lower, raw);
+  }
+  return [...found.values()].slice(0, 20);
+}

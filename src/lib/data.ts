@@ -17,12 +17,12 @@ export const getCatalog = cache(async () => {
     supabase
       .from("topics")
       .select(
-        "id, slug, name_he, name_en, side, default_priority, all_roles, sort_order, why_it_matters, domain:domains(name_he, sort_order), roles:topic_roles(role:roles(id, name_he))",
+        "id, slug, name_he, name_en, side, default_priority, all_roles, sort_order, why_it_matters, domain_id, domain:domains(name_he, sort_order), roles:topic_roles(role:roles(id, name_he))",
       )
       .order("sort_order"),
     supabase
       .from("tasks")
-      .select("id, topic_id, sort_order, type, difficulty, title_he, url, note_he, languages, est_minutes")
+      .select("id, topic_id, sort_order, type, difficulty, title_he, url, note_he, languages, est_minutes, link_ok")
       .order("topic_id")
       .order("sort_order"),
     supabase.from("roles").select("id, name_he, name_en, family").order("sort_order"),
@@ -38,7 +38,8 @@ export const getCatalog = cache(async () => {
   }));
   return {
     topics,
-    tasks: tasksRes.data as Task[],
+    // broken links stay out of the board until an admin fixes them
+    tasks: (tasksRes.data as Task[]).filter((t) => t.link_ok !== false),
     roles: (rolesRes.data ?? []) as Role[],
     domains: (domainsRes.data ?? []) as Domain[],
   };
@@ -119,3 +120,35 @@ export const getInterviews = cache(async (): Promise<InterviewLog[]> => {
   }
   return ((logsRes.data ?? []) as Omit<InterviewLog, "habits">[]).map((l) => ({ ...l, habits: habitsByLog.get(l.id) ?? [] }));
 });
+
+export type Suggestion = { id: number; term: string; count: number; status: string; created_at: string };
+
+/** Everything the admin screens need, broken tasks included. Null for non-admins. */
+export async function getAdminData() {
+  const mine = await getMyData();
+  if (!mine?.profile.is_admin) return null;
+  const supabase = await createClient();
+  // pick up link check answers that arrived since the last visit
+  await supabase.rpc("collect_link_check");
+  const [catalog, tasksRes, sugRes, rolesRes, topicRolesRes, pendingRes] = await Promise.all([
+    getCatalog(),
+    supabase
+      .from("tasks")
+      .select("id, topic_id, sort_order, type, difficulty, title_he, url, note_he, languages, est_minutes, link_ok, link_checked_at")
+      .order("topic_id")
+      .order("sort_order"),
+    supabase.from("topic_suggestions").select("id, term, count, status, created_at").order("count", { ascending: false }).limit(200),
+    supabase.from("roles").select("id, name_he").order("sort_order"),
+    supabase.from("topic_roles").select("topic_id, role_id"),
+    supabase.from("link_check_requests").select("request_id", { count: "exact", head: true }),
+  ]);
+  if (tasksRes.error) throw tasksRes.error;
+  return {
+    ...catalog,
+    tasks: tasksRes.data as Task[],
+    suggestions: (sugRes.data ?? []) as Suggestion[],
+    roles: (rolesRes.data ?? []) as { id: number; name_he: string }[],
+    topicRoles: (topicRolesRes.data ?? []) as { topic_id: number; role_id: number }[],
+    pendingChecks: pendingRes.count ?? 0,
+  };
+}

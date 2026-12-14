@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { unmatchedTerms } from "@/lib/jd-match";
 import {
   GOAL_COLORS,
   type GoalWeight,
@@ -135,6 +136,10 @@ export async function createGoal(input: NewGoalInput) {
     .select("id")
     .single();
   if (error) throw error;
+
+  // terms no topic covers become suggestions for the admin; never blocks saving the job
+  const unknown = unmatchedTerms(input.jobDescription);
+  if (unknown.length) await supabase.rpc("suggest_terms", { terms: unknown });
 
   if (input.topics.length) {
     const { error: tErr } = await supabase.from("goal_topics").insert(
@@ -269,4 +274,177 @@ export async function deleteInterview(id: string) {
   if (error) throw error;
   revalidatePath("/", "layout");
   redirect("/interviews");
+}
+
+// ============ admin ============
+// RLS already limits catalog writes to admins; this check gives a clear error first.
+async function requireAdmin() {
+  const ctx = await requireUser();
+  const { data } = await ctx.supabase.from("profiles").select("is_admin").maybeSingle();
+  if (!data?.is_admin) throw new Error("admin only");
+  return ctx;
+}
+
+const TASK_TYPES = ["learn", "exercise", "mock_video", "personal"] as const;
+const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+const PRIORITIES = ["high", "medium", "low"] as const;
+const SIDES = ["technical", "prep", "habit"] as const;
+
+export type AdminTaskInput = {
+  title_he: string;
+  url: string;
+  note_he: string;
+  type: (typeof TASK_TYPES)[number];
+  difficulty: (typeof DIFFICULTIES)[number];
+  est_minutes: number | null;
+  languages: string[];
+};
+
+function taskRow(t: AdminTaskInput) {
+  if (!t.title_he.trim()) throw new Error("title required");
+  if (!TASK_TYPES.includes(t.type) || !DIFFICULTIES.includes(t.difficulty)) throw new Error("bad type");
+  const url = t.url.trim();
+  if (url && !/^https?:\/\//i.test(url)) throw new Error("bad url");
+  return {
+    title_he: t.title_he.trim(),
+    url: url || null,
+    note_he: t.note_he.trim() || null,
+    type: t.type,
+    difficulty: t.difficulty,
+    est_minutes: t.est_minutes && t.est_minutes > 0 ? Math.round(t.est_minutes) : null,
+    languages: t.languages.filter((l) => ["C", "C++", "Python"].includes(l)),
+  };
+}
+
+export async function adminSaveTask(taskId: number, input: AdminTaskInput, urlChanged: boolean) {
+  const { supabase } = await requireAdmin();
+  // a new link is unchecked until the next run, so it shows to students again
+  const extra = urlChanged ? { link_ok: null, link_checked_at: null } : {};
+  const { error } = await supabase.from("tasks").update({ ...taskRow(input), ...extra }).eq("id", taskId);
+  if (error) throw error;
+  revalidatePath("/", "layout");
+}
+
+export async function adminAddTask(topicId: number, input: AdminTaskInput) {
+  const { supabase } = await requireAdmin();
+  const { data: last } = await supabase
+    .from("tasks")
+    .select("sort_order")
+    .eq("topic_id", topicId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await supabase
+    .from("tasks")
+    .insert({ ...taskRow(input), topic_id: topicId, sort_order: (last?.sort_order ?? 0) + 1 });
+  if (error) throw error;
+  revalidatePath("/", "layout");
+}
+
+export async function adminDeleteTask(taskId: number) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("tasks").delete().eq("id", taskId);
+  if (error) throw error;
+  revalidatePath("/", "layout");
+}
+
+/** Swap a task with its neighbour. sort_order is unique per topic, so park one at -1 first. */
+export async function adminMoveTask(taskId: number, direction: -1 | 1) {
+  const { supabase } = await requireAdmin();
+  const { data: task } = await supabase.from("tasks").select("id, topic_id, sort_order").eq("id", taskId).single();
+  if (!task) return;
+  const q = supabase.from("tasks").select("id, sort_order").eq("topic_id", task.topic_id);
+  const { data: other } = await (direction < 0
+    ? q.lt("sort_order", task.sort_order).order("sort_order", { ascending: false })
+    : q.gt("sort_order", task.sort_order).order("sort_order")
+  )
+    .limit(1)
+    .maybeSingle();
+  if (!other) return;
+  for (const [id, order] of [
+    [task.id, -1],
+    [other.id, task.sort_order],
+    [task.id, other.sort_order],
+  ] as const) {
+    const { error } = await supabase.from("tasks").update({ sort_order: order }).eq("id", id);
+    if (error) throw error;
+  }
+  revalidatePath("/", "layout");
+}
+
+export type AdminTopicInput = {
+  name_he: string;
+  name_en: string;
+  why_it_matters: string;
+  default_priority: (typeof PRIORITIES)[number];
+  side: (typeof SIDES)[number];
+  domain_id: number | null;
+  all_roles: boolean;
+  role_ids: number[];
+};
+
+function topicRow(t: AdminTopicInput) {
+  if (!t.name_he.trim() || !t.name_en.trim()) throw new Error("names required");
+  if (!PRIORITIES.includes(t.default_priority) || !SIDES.includes(t.side)) throw new Error("bad value");
+  return {
+    name_he: t.name_he.trim(),
+    name_en: t.name_en.trim(),
+    why_it_matters: t.why_it_matters.trim() || null,
+    default_priority: t.default_priority,
+    side: t.side,
+    domain_id: t.domain_id,
+    all_roles: t.all_roles,
+  };
+}
+
+async function setTopicRoles(supabase: Awaited<ReturnType<typeof createClient>>, topicId: number, roleIds: number[]) {
+  const del = await supabase.from("topic_roles").delete().eq("topic_id", topicId);
+  if (del.error) throw del.error;
+  if (roleIds.length) {
+    const { error } = await supabase.from("topic_roles").insert([...new Set(roleIds)].map((role_id) => ({ topic_id: topicId, role_id })));
+    if (error) throw error;
+  }
+}
+
+export async function adminSaveTopic(topicId: number, input: AdminTopicInput) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("topics").update(topicRow(input)).eq("id", topicId);
+  if (error) throw error;
+  await setTopicRoles(supabase, topicId, input.role_ids);
+  revalidatePath("/", "layout");
+}
+
+export async function adminCreateTopic(input: AdminTopicInput) {
+  const { supabase } = await requireAdmin();
+  const slug =
+    input.name_en
+      .toLowerCase()
+      .replace(/\+\+/g, "pp")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `topic-${Date.now()}`;
+  const { data: last } = await supabase.from("topics").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+  const { data, error } = await supabase
+    .from("topics")
+    .insert({ ...topicRow(input), slug, sort_order: (last?.sort_order ?? 0) + 1 })
+    .select("id")
+    .single();
+  if (error) throw error;
+  await setTopicRoles(supabase, data.id, input.role_ids);
+  revalidatePath("/", "layout");
+  redirect(`/admin/topics/${data.id}`);
+}
+
+export async function adminSetSuggestion(id: number, status: "new" | "added" | "ignored") {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("topic_suggestions").update({ status }).eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin");
+}
+
+export async function adminStartLinkCheck() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.rpc("start_link_check");
+  if (error) throw error;
+  revalidatePath("/admin");
+  return data as number;
 }

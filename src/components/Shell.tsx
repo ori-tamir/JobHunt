@@ -29,6 +29,11 @@ export async function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/onboarding" className="rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">
               העדפות
             </Link>
+            {mine?.profile.is_admin && (
+              <Link href="/admin" className="rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">
+                ניהול
+              </Link>
+            )}
             <button className="rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">יציאה</button>
           </div>
         </form>
