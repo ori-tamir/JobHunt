@@ -170,3 +170,13 @@ export async function addGoalTopic(goalId: string, topicId: number, weight: Goal
   if (error) throw error;
   revalidatePath("/", "layout");
 }
+
+export async function snoozeTask(taskId: number, untilDay: string | null) {
+  if (untilDay !== null && !/^\d{4}-\d{2}-\d{2}$/.test(untilDay)) throw new Error("bad date");
+  const { supabase, userId } = await requireUser();
+  const { error } = untilDay
+    ? await supabase.from("task_snoozes").upsert({ user_id: userId, task_id: taskId, until_day: untilDay }, { onConflict: "user_id,task_id" })
+    : await supabase.from("task_snoozes").delete().eq("task_id", taskId);
+  if (error) throw error;
+  revalidatePath("/", "layout");
+}

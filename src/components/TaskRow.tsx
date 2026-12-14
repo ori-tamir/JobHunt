@@ -13,12 +13,15 @@ export function TaskRow({
   progress,
   isNext,
   signedIn,
+  extra,
 }: {
   task: Task;
   index: number;
   progress: Progress | undefined;
   isNext: boolean;
   signedIn: boolean;
+  /** extra controls shown next to the result buttons */
+  extra?: React.ReactNode;
 }) {
   const [result, setOptimisticResult] = useOptimistic<TaskResult | null>(progress?.result ?? (progress?.done ? "alone" : null));
   const [pending, startTransition] = useTransition();
@@ -134,6 +137,7 @@ export function TaskRow({
                   </button>
                 );
               })}
+              {extra}
               <button
                 onClick={() => setNotesOpen((o) => !o)}
                 className="mr-auto rounded-lg px-2.5 py-1 text-sm text-muted transition-colors hover:text-accent-2"

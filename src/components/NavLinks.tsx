@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "דף הבית" },
   { href: "/topics", label: "נושאים" },
-  { href: null, label: "היום שלי" },
+  { href: "/today", label: "היום שלי" },
   { href: null, label: "יומן ראיונות" },
   { href: null, label: "הרגלים" },
 ];

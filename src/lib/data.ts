@@ -47,7 +47,7 @@ export const getMyData = cache(async () => {
   const user = await getUser();
   if (!user) return null;
   const supabase = await createClient();
-  const [progressRes, statesRes, profileRes, rolesRes, goalsRes] = await Promise.all([
+  const [progressRes, statesRes, profileRes, rolesRes, goalsRes, snoozesRes] = await Promise.all([
     supabase.from("user_task_progress").select("task_id, done, result, my_notes, done_at"),
     supabase.from("user_topic_state").select("topic_id, status, priority_override, self_rating"),
     supabase.from("profiles").select("display_name, preferred_languages, daily_minutes, onboarded, is_admin").maybeSingle(),
@@ -56,6 +56,7 @@ export const getMyData = cache(async () => {
       .from("goals")
       .select("id, company, role_title, interview_date, stage, status, color, created_at, topics:goal_topics(topic_id, weight, reason_quote, accepted)")
       .order("created_at"),
+    supabase.from("task_snoozes").select("task_id, until_day"),
   ]);
   const progress = new Map<number, Progress>((progressRes.data ?? []).map((p) => [p.task_id, p as Progress]));
   const states = new Map<number, TopicState>((statesRes.data ?? []).map((s) => [s.topic_id, s as TopicState]));
@@ -75,5 +76,6 @@ export const getMyData = cache(async () => {
     profile,
     roleIds: (rolesRes.data ?? []).map((r) => r.role_id as number),
     goals,
+    snoozes: new Map<number, string>((snoozesRes.data ?? []).map((s) => [s.task_id as number, s.until_day as string])),
   };
 });
