@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getUser } from "@/lib/data";
+import { getMyData, getUser } from "@/lib/data";
+import { daysUntil } from "@/lib/scoring";
+import { GoalLinks } from "./GoalLinks";
 import { signOut } from "@/app/actions";
 import { NavLinks } from "./NavLinks";
 import { MobileMenu } from "./MobileMenu";
@@ -7,24 +9,28 @@ import { Traces } from "./Board";
 
 export async function Shell({ children }: { children: React.ReactNode }) {
   const user = await getUser();
+  const mine = user ? await getMyData() : null;
+  const openGoals = (mine?.goals ?? [])
+    .filter((g) => g.status === "open")
+    .map((g) => ({ id: g.id, company: g.company, role_title: g.role_title, color: g.color, days: daysUntil(g.interview_date) }));
   const nav = (
     <>
       <NavLinks />
       <div className="mt-8">
         <p className="px-3 font-mono text-[11px] text-muted">MY JOBS · המשרות שלי</p>
-        <div className="mt-2 rounded-lg border border-dashed border-line-strong px-3 py-3 text-sm leading-relaxed text-muted">
-          כאן יופיעו המשרות שאתה מתכונן אליהן, כל אחת עם תוכנית משלה.
-          <span className="mt-1 block font-mono text-[11px] text-accent">SOON</span>
-        </div>
+        <GoalLinks goals={openGoals} />
       </div>
       {user && (
         <form action={signOut} className="mt-auto pt-8">
           <p className="truncate px-3 font-mono text-[11px] text-muted" dir="ltr">
             {user.email}
           </p>
-          <button className="mt-1 rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">
-            יציאה
-          </button>
+          <div className="mt-1 flex items-center gap-1">
+            <Link href="/onboarding" className="rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">
+              העדפות
+            </Link>
+            <button className="rounded-md px-3 py-1.5 text-sm text-ink-soft transition-colors hover:text-accent-2">יציאה</button>
+          </div>
         </form>
       )}
     </>
@@ -32,7 +38,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 z-10 hidden h-screen w-60 shrink-0 flex-col border-l border-trace bg-panel px-4 py-7 md:flex">
+      <aside className="sticky top-0 z-10 hidden h-screen w-60 overflow-y-auto shrink-0 flex-col border-l border-trace bg-panel px-4 py-7 md:flex">
         <Logo />
         <div className="mt-9 flex flex-1 flex-col">{nav}</div>
       </aside>

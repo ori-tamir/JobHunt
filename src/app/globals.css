@@ -96,13 +96,6 @@ body {
   opacity: 1;
 }
 
-@keyframes pulse-trace {
-  0%, 100% { stroke-opacity: 0.55; }
-  50% { stroke-opacity: 1; }
-}
-.trace-live {
-  animation: pulse-trace 4s ease-in-out infinite;
-}
 
 ::selection {
   background: var(--accent-soft);

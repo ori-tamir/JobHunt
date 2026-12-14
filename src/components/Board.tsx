@@ -1,27 +1,19 @@
-/** Decorative circuit traces behind the page content. */
+/** Decorative circuit traces at the edges of the page. Kept faint on purpose. */
 export function Traces() {
   return (
     <svg
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-0 h-full w-full"
+      className="pointer-events-none fixed inset-0 -z-0 h-full w-full opacity-50"
       viewBox="0 0 1200 900"
       preserveAspectRatio="xMidYMid slice"
     >
-      <g fill="none" stroke="var(--trace)" strokeWidth="2">
-        <path d="M1200 140H980l-40 40H780" />
-        <path className="trace-live" d="M1200 520H1010l-30-30H820" />
-        <path d="M0 760h200l40-40h160" />
-        <path d="M0 90h110l30 30v160" />
-        <path d="M0 420h60l24 24v120l24 24h70" />
-        <path d="M1200 820h-140l-30-30H900" />
+      <g fill="none" stroke="var(--trace)" strokeWidth="1.5">
+        <path d="M0 90h90l30 30v140" />
+        <path d="M1200 820h-140l-30-30H930" />
       </g>
-      <g fill="var(--line)">
-        <circle cx="780" cy="180" r="5" />
-        <circle cx="820" cy="490" r="5" />
-        <circle cx="400" cy="720" r="5" />
-        <circle cx="140" cy="280" r="5" />
-        <circle cx="278" cy="612" r="5" />
-        <circle cx="900" cy="790" r="5" />
+      <g fill="var(--trace)">
+        <circle cx="120" cy="260" r="4" />
+        <circle cx="930" cy="790" r="4" />
       </g>
     </svg>
   );

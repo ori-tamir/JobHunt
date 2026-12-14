@@ -16,8 +16,11 @@ export type Topic = {
   sort_order: number;
   why_it_matters: string | null;
   domain: { name_he: string; sort_order: number } | null;
-  roles: { name_he: string }[];
+  roles: { id: number; name_he: string }[];
 };
+
+export type Role = { id: number; name_he: string; name_en: string | null; family: string | null };
+export type Domain = { id: number; name_he: string; sort_order: number };
 
 export type Task = {
   id: number;
@@ -40,11 +43,50 @@ export type Progress = {
   done_at: string | null;
 };
 
+export type SelfRating = "strong" | "medium" | "weak" | "unknown";
+export type GoalWeight = "essential" | "important" | "nice";
+
 export type TopicState = {
   topic_id: number;
   status: TopicStatus;
   priority_override: Priority | null;
+  self_rating: SelfRating | null;
 };
+
+export type Goal = {
+  id: string;
+  company: string;
+  role_title: string | null;
+  interview_date: string | null;
+  stage: string | null;
+  status: "open" | "closed";
+  color: string | null;
+  created_at: string;
+  topics: { topic_id: number; weight: GoalWeight; reason_quote: string | null }[];
+};
+
+export type Profile = {
+  display_name: string | null;
+  preferred_languages: string[];
+  daily_minutes: number;
+  onboarded: boolean;
+  is_admin: boolean;
+};
+
+export const WEIGHT_LABEL: Record<GoalWeight, string> = {
+  essential: "חיוני",
+  important: "חשוב",
+  nice: "נחמד לדעת",
+};
+
+export const RATING_LABEL: Record<SelfRating, string> = {
+  strong: "חזק",
+  medium: "בינוני",
+  weak: "חלש",
+  unknown: "לא יודע",
+};
+
+export const GOAL_COLORS = ["#f2c27e", "#6fd3c1", "#f08a6c", "#b9a3f0", "#c8e07a"];
 
 export const TYPE_LABEL: Record<TaskType, string> = {
   learn: "לימוד",

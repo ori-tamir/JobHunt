@@ -20,7 +20,7 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
   const topic = topics.find((t) => t.slug === slug);
   if (!topic) notFound();
 
-  const [s] = summarize([topic], tasks, mine!.progress, mine!.states, mine!.profile.preferred_languages);
+  const [s] = summarize([topic], tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
   const list = tasks.filter((t) => t.topic_id === topic.id).sort((a, b) => a.sort_order - b.sort_order);
 
   return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCatalog, getMyData, getUser } from "@/lib/data";
-import { pickNext, summarize } from "@/lib/scoring";
+import { daysUntil, pickNext, summarize } from "@/lib/scoring";
 import { Shell, Logo } from "@/components/Shell";
 import { ProgressBar } from "@/components/ProgressBar";
 import { NextTaskCard } from "@/components/NextTaskCard";
@@ -12,7 +12,7 @@ export default async function Home() {
   if (!user) return <Landing />;
 
   const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
-  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, mine!.profile.preferred_languages);
+  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
   const learnable = summaries.filter((s) => s.total > 0);
   const next = pickNext(learnable);
   const done = learnable.reduce((n, s) => n + s.done, 0);
@@ -20,6 +20,7 @@ export default async function Home() {
   const minutesLeft = learnable.filter((s) => s.status !== "closed").reduce((n, s) => n + s.minutesLeft, 0);
   const weakest = [...learnable].filter((s) => s.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
   const name = mine!.profile.display_name?.split(" ")[0];
+  const openGoals = mine!.goals.filter((g) => g.status === "open");
 
   return (
     <Shell>
@@ -29,6 +30,19 @@ export default async function Home() {
           <h1 className="mt-1 text-3xl font-extrabold leading-tight md:text-[44px]">מה עושים עכשיו</h1>
         </header>
 
+        {!mine!.profile.onboarded && (
+          <Link
+            href="/onboarding"
+            className="group flex items-center justify-between gap-4 rounded-xl border border-accent/50 bg-accent-soft px-5 py-4 transition-all duration-300 hover:border-accent"
+          >
+            <div>
+              <p className="font-semibold text-accent-2">ארבע שאלות קצרות, ונתאים לך את הסדר</p>
+              <p className="mt-0.5 text-sm text-ink-soft">תפקידים, שפות, זמן ביום, ואיך אתה מרגיש בכל תחום.</p>
+            </div>
+            <span className="text-accent-2 transition-transform duration-300 group-hover:-translate-x-1">←</span>
+          </Link>
+        )}
+
         {next?.nextTask ? (
           <NextTaskCard task={next.nextTask} topic={next.topic} position={next.done + 1} of={next.total} />
         ) : (
@@ -36,6 +50,40 @@ export default async function Home() {
             <p className="text-2xl font-extrabold">סיימת את כל המשימות הפתוחות</p>
             <p className="mt-2 text-ink-soft">אפשר לפתוח מחדש נושא שסגרת, או לחכות לנושאים חדשים.</p>
           </div>
+        )}
+
+        {openGoals.length > 0 && (
+          <section>
+            <h2 className="text-xl font-extrabold">המשרות שלי</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {openGoals.map((g) => {
+                const color = g.color ?? "var(--accent-2)";
+                const d = daysUntil(g.interview_date);
+                return (
+                  <li key={g.id}>
+                    <Link
+                      href={`/jobs/${g.id}`}
+                      className="group block rounded-xl border border-line bg-surface px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold">{g.company}</p>
+                          <p className="truncate text-sm text-muted">{g.role_title ?? g.stage ?? ""}</p>
+                        </div>
+                        {d !== null && d >= 0 && (
+                          <p className="shrink-0 font-mono text-2xl leading-none" style={{ color }}>
+                            {d}
+                            <span className="text-xs text-muted">d</span>
+                          </p>
+                        )}
+                      </div>
+                      <div className="mt-3 h-[3px] rounded-full" style={{ background: color, opacity: 0.6 }} />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
 
         <section className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "נושאים" };
 
 export default async function TopicsPage() {
   const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
-  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, mine!.profile.preferred_languages);
+  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
 
   const learnable = summaries.filter((s) => s.topic.side !== "habit");
   const habits = summaries.filter((s) => s.topic.side === "habit");
