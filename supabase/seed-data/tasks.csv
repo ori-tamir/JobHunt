@@ -48,7 +48,7 @@ OOP in C++ and Python,4,סיכום הפרק ומבחן עם פתרונות,exerc
 OOP in C++ and Python,4.5,ירושה מול הרכבה בפייתון,learn,medium,Python,https://realpython.com/inheritance-composition-python/,"שאלת ראיון נפוצה בשתי השפות: מתי לרשת ומתי להרכיב."
 OOP in C++ and Python,5,לתכנן מחלקה: מחסנית שמחזירה מינימום,exercise,medium,C++|Python,https://leetcode.com/problems/min-stack/,"תרגול לבניית מחלקה מלאה."
 Pipeline and cache,1,"סכנות בצינור עיבוד: נתונים, בקרה ומשאבים",learn,easy,,https://en.wikipedia.org/wiki/Hazard_(computer_architecture),"חזרה מהירה על חומר הקורס."
-Pipeline and cache,2,למה מערך ממוין מעובד מהר יותר: חיזוי קפיצות,learn,easy,,https://www.educative.io/answers/why-is-processing-a-sorted-array-faster-than-an-unsorted-array,"שאלה מפורסמת. לקשר לצינור ולמה שקורה בחיזוי שגוי."
+Pipeline and cache,2,למה מערך ממוין מעובד מהר יותר: חיזוי קפיצות,learn,easy,,https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array,"שאלה מפורסמת. לקשר לצינור ולמה שקורה בחיזוי שגוי."
 Pipeline and cache,3,שבע דוגמאות להשפעת המטמון על מהירות קוד,learn,medium,,https://igoro.com/archive/gallery-of-processor-cache-effects/,"לנחש את התוצאה של כל דוגמה לפני שקוראים."
 Pipeline and cache,4,"דף תרגילים על סכנות בצינור, עם פתרון",exercise,medium,,https://classes.engineering.wustl.edu/cse560m/560M.f24/ProbSet3.pdf,"הפתרון באותה תיקייה, בקובץ ProbSet3Soln."
 Pipeline and cache,5,"תרגילי מטמון: חלוקת כתובת, פגיעות והחטאות, עם פתרונות",exercise,medium,,https://www.cs.williams.edu/~cs237/practice/cache_hw_questions-solns.pdf,"בחלק מהתשובות של המטמון הקטן יש אולי טעויות."
