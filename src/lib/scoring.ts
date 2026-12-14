@@ -8,6 +8,8 @@ const RETRY_AFTER_DAYS = 3;
 /** Self-rating counts until the student has real data from this many tasks. */
 const SELF_RATING_TASKS = 3;
 const SELF_RATING_SHARE = 0.3;
+/** Each interview question that went badly adds this much weakness, until the topic is practiced again. */
+const BAD_INTERVIEW_BUMP = 0.2;
 
 /** A task counts as finished unless it was marked "no" and the retry window has passed. */
 export function isFinished(p: Progress | undefined, now = Date.now()): boolean {
@@ -38,6 +40,8 @@ export type ScoreContext = {
   goals?: Goal[];
   /** score only for this goal (per-job plan view) */
   focusGoal?: Goal | null;
+  /** topics that went badly in an interview, with the interview date */
+  badTopics?: { topic_id: number; date: string }[];
 };
 
 export type TopicSummary = {
@@ -56,6 +60,8 @@ export type TopicSummary = {
   /** weight of this topic in the focused goal, when there is one */
   goalWeight: GoalWeight | null;
   reasonQuote: string | null;
+  /** interviews where this topic went badly and that weren't practiced since */
+  badInterviews: number;
 };
 
 function baseRelevance(topic: Topic, state: TopicState | undefined, roleIds: number[]): number {
@@ -102,6 +108,12 @@ export function summarize(
     byTopic.set(t.topic_id, list);
   }
   const now = Date.now();
+  const badByTopic = new Map<number, string[]>();
+  for (const b of ctx.badTopics ?? []) {
+    const list = badByTopic.get(b.topic_id) ?? [];
+    list.push(b.date);
+    badByTopic.set(b.topic_id, list);
+  }
 
   return topics.map((topic) => {
     const list = (byTopic.get(topic.id) ?? []).sort((a, b) => a.sort_order - b.sort_order);
@@ -110,12 +122,14 @@ export function summarize(
     let done = 0;
     let minutesLeft = 0;
     let nextTask: Task | null = null;
+    let lastDone = "";
     const leds: TopicSummary["leds"] = [];
     for (const task of list) {
       const p = progress.get(task.id);
       leds.push(!p?.done ? "off" : p.result === "no" ? "miss" : "on");
       if (p?.done) {
         done++;
+        if (p.done_at && p.done_at.slice(0, 10) > lastDone) lastDone = p.done_at.slice(0, 10);
         earned += p.result ? RESULT_VALUE[p.result] : 1;
       }
       if (!isFinished(p, now)) {
@@ -130,6 +144,9 @@ export function summarize(
     if (state?.self_rating && done < SELF_RATING_TASKS) {
       weakness = (1 - SELF_RATING_SHARE) * weakness + SELF_RATING_SHARE * RATING_WEAKNESS[state.self_rating];
     }
+    // an interview that went badly counts until a task in the topic is done after it
+    const badInterviews = (badByTopic.get(topic.id) ?? []).filter((d) => d >= lastDone).length;
+    weakness = Math.min(1, weakness + BAD_INTERVIEW_BUMP * badInterviews);
     const status = state?.status ?? (done > 0 ? "in_progress" : "not_started");
     const { relevance, goalWeight, reasonQuote } = relevanceFor(topic, state, ctx);
     const score = status === "closed" || total === 0 ? 0 : relevance * weakness;
@@ -146,6 +163,7 @@ export function summarize(
       leds,
       goalWeight,
       reasonQuote,
+      badInterviews,
     };
   });
 }

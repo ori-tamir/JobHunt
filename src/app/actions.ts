@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { GOAL_COLORS, type GoalWeight, type SelfRating, type TaskResult, type TopicStatus } from "@/lib/types";
+import {
+  GOAL_COLORS,
+  type GoalWeight,
+  type InterviewKind,
+  type InterviewResult,
+  type SelfRating,
+  type TaskResult,
+  type TopicStatus,
+} from "@/lib/types";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -179,4 +187,86 @@ export async function snoozeTask(taskId: number, untilDay: string | null) {
     : await supabase.from("task_snoozes").delete().eq("task_id", taskId);
   if (error) throw error;
   revalidatePath("/", "layout");
+}
+
+export type InterviewInput = {
+  id?: string;
+  goalId: string | null;
+  companyRole: string;
+  kind: InterviewKind;
+  stage: string;
+  date: string;
+  asked: string;
+  wentWell: string;
+  wentBadly: string;
+  lessons: string;
+  result: InterviewResult | null;
+  topics: { topicId: number; wentBadly: boolean }[];
+  habits: { topicId: number; kept: boolean }[];
+};
+
+const clean = (v: string) => v.trim() || null;
+
+export async function saveInterview(input: InterviewInput) {
+  const { supabase, userId } = await requireUser();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("bad date");
+  if (input.kind !== "real" && input.kind !== "mock") throw new Error("bad kind");
+  if (input.result && !["pending", "passed", "failed"].includes(input.result)) throw new Error("bad result");
+  if (input.goalId) {
+    // RLS only returns the user's own goals
+    const { data } = await supabase.from("goals").select("id").eq("id", input.goalId).maybeSingle();
+    if (!data) throw new Error("unknown job");
+  }
+  const row = {
+    user_id: userId,
+    goal_id: input.goalId,
+    company_role: clean(input.companyRole),
+    kind: input.kind,
+    stage: clean(input.stage),
+    date: input.date,
+    asked: clean(input.asked),
+    went_well: clean(input.wentWell),
+    went_badly: clean(input.wentBadly),
+    lessons: clean(input.lessons),
+    result: input.result,
+  };
+  let logId = input.id;
+  if (logId) {
+    const { error } = await supabase.from("interview_log").update(row).eq("id", logId);
+    if (error) throw error;
+  } else {
+    const { data, error } = await supabase.from("interview_log").insert(row).select("id").single();
+    if (error) throw error;
+    logId = data.id as string;
+  }
+
+  // topics and habits are replaced as a whole on every save
+  const del1 = await supabase.from("interview_log_topics").delete().eq("log_id", logId);
+  if (del1.error) throw del1.error;
+  const topics = [...new Map(input.topics.map((t) => [t.topicId, t])).values()];
+  if (topics.length) {
+    const { error } = await supabase
+      .from("interview_log_topics")
+      .insert(topics.map((t) => ({ log_id: logId, topic_id: t.topicId, went_badly: t.wentBadly })));
+    if (error) throw error;
+  }
+  const del2 = await supabase.from("habit_checks").delete().eq("log_id", logId);
+  if (del2.error) throw del2.error;
+  const habits = [...new Map(input.habits.map((h) => [h.topicId, h])).values()];
+  if (habits.length) {
+    const { error } = await supabase
+      .from("habit_checks")
+      .insert(habits.map((h) => ({ user_id: userId, log_id: logId, topic_id: h.topicId, kept: h.kept })));
+    if (error) throw error;
+  }
+  revalidatePath("/", "layout");
+  redirect(`/interviews#log-${logId}`);
+}
+
+export async function deleteInterview(id: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("interview_log").delete().eq("id", id);
+  if (error) throw error;
+  revalidatePath("/", "layout");
+  redirect("/interviews");
 }

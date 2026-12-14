@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCatalog, getMyData } from "@/lib/data";
+import { getCatalog, getMyData, scoreContext } from "@/lib/data";
 import { summarize, type TopicSummary } from "@/lib/scoring";
 import { Shell } from "@/components/Shell";
 import { EnTag } from "@/components/Tag";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "נושאים" };
 
 export default async function TopicsPage() {
   const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
-  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
+  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, scoreContext(mine!));
 
   const learnable = summaries.filter((s) => s.topic.side !== "habit");
   const habits = summaries.filter((s) => s.topic.side === "habit");

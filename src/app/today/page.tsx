@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCatalog, getMyData } from "@/lib/data";
+import { getCatalog, getMyData, scoreContext } from "@/lib/data";
 import { summarize } from "@/lib/scoring";
 import { addDays, buildSchedule, todayIL } from "@/lib/schedule";
 import { Shell } from "@/components/Shell";
@@ -25,11 +25,7 @@ export default async function TodayPage() {
   const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
   const m = mine!;
   const today = todayIL();
-  const summaries = summarize(topics, tasks, m.progress, m.states, {
-    preferredLanguages: m.profile.preferred_languages,
-    roleIds: m.roleIds,
-    goals: m.goals,
-  });
+  const summaries = summarize(topics, tasks, m.progress, m.states, scoreContext(m));
   const topicById = new Map(topics.map((t) => [t.id, t]));
   const taskById = new Map(tasks.map((t) => [t.id, t]));
   const doneToday = [...m.progress.values()]
@@ -75,7 +71,7 @@ export default async function TodayPage() {
       {interviewToday ? (
         <section className="rise mt-8 rounded-2xl border border-accent/60 bg-surface p-6">
           <p className="text-xl font-extrabold">בהצלחה! היום לא לומדים חומר חדש.</p>
-          <p className="mt-1 text-ink-soft">עוברים פעם אחת על ההרגלים, ונכנסים רגועים.</p>
+          <p className="mt-1 text-ink-soft">עוברים פעם אחת על ההרגלים, ונכנסים רגועים. אחרי הראיון, <Link href="/interviews/new" className="link-grow text-accent-2">רושמים ביומן</Link> מה שאלו.</p>
           <ul className="mt-4 space-y-2">
             {habits.map((h) => (
               <li key={h.id} className="flex gap-3 text-[15px]">
@@ -109,7 +105,7 @@ export default async function TodayPage() {
             <ProgressBar value={(doneMinutes) / Math.max(1, doneMinutes + (todayPlan?.minutes ?? 0))} className="mt-3" />
             {todayPlan?.review && (
               <p className="mt-3 text-sm text-ink-soft">
-                מחר הראיון. ראיון דמה אחד, מעבר על ההערות שלך בנושאים החיוניים, ודף ההרגלים. בלי חומר חדש.
+                מחר הראיון. ראיון דמה אחד, מעבר על ההערות שלך בנושאים החיוניים, ו<Link href="/habits" className="link-grow text-accent-2">דף ההרגלים</Link>. בלי חומר חדש.
               </p>
             )}
 

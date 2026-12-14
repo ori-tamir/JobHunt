@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCatalog, getMyData, getUser } from "@/lib/data";
+import { getCatalog, getInterviews, getMyData, getUser, scoreContext } from "@/lib/data";
 import { daysUntil, pickNext, summarize } from "@/lib/scoring";
 import { Shell, Logo } from "@/components/Shell";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -11,8 +11,8 @@ export default async function Home() {
   const user = await getUser();
   if (!user) return <Landing />;
 
-  const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
-  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
+  const [{ topics, tasks }, mine, logs] = await Promise.all([getCatalog(), getMyData(), getInterviews()]);
+  const summaries = summarize(topics, tasks, mine!.progress, mine!.states, scoreContext(mine!));
   const learnable = summaries.filter((s) => s.total > 0);
   const next = pickNext(learnable);
   const done = learnable.reduce((n, s) => n + s.done, 0);
@@ -21,6 +21,11 @@ export default async function Home() {
   const weakest = [...learnable].filter((s) => s.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
   const name = mine!.profile.display_name?.split(" ")[0];
   const openGoals = mine!.goals.filter((g) => g.status === "open");
+  // an interview that happened in the last two weeks and isn't in the log yet
+  const toLog = openGoals.find((g) => {
+    const d = daysUntil(g.interview_date);
+    return d !== null && d < 0 && d >= -14 && !logs.some((l) => l.goal_id === g.id && l.date >= g.interview_date!);
+  });
 
   return (
     <Shell>
@@ -38,6 +43,19 @@ export default async function Home() {
             <div>
               <p className="font-semibold text-accent-2">ארבע שאלות קצרות, ונתאים לך את הסדר</p>
               <p className="mt-0.5 text-sm text-ink-soft">תפקידים, שפות, זמן ביום, ואיך אתה מרגיש בכל תחום.</p>
+            </div>
+            <span className="text-accent-2 transition-transform duration-300 group-hover:-translate-x-1">←</span>
+          </Link>
+        )}
+
+        {toLog && (
+          <Link
+            href={`/interviews/new?job=${toLog.id}`}
+            className="group flex items-center justify-between gap-4 rounded-xl border border-accent/50 bg-accent-soft px-5 py-4 transition-all duration-300 hover:border-accent"
+          >
+            <div>
+              <p className="font-semibold text-accent-2">איך היה הראיון ב{toLog.company}?</p>
+              <p className="mt-0.5 text-sm text-ink-soft">שתי דקות ביומן, כל עוד השאלות טריות. מה שהלך רע יקבל עדיפות בלוח.</p>
             </div>
             <span className="text-accent-2 transition-transform duration-300 group-hover:-translate-x-1">←</span>
           </Link>

@@ -7,8 +7,8 @@ const LINKS = [
   { href: "/", label: "דף הבית" },
   { href: "/topics", label: "נושאים" },
   { href: "/today", label: "היום שלי" },
-  { href: null, label: "יומן ראיונות" },
-  { href: null, label: "הרגלים" },
+  { href: "/interviews", label: "יומן ראיונות" },
+  { href: "/habits", label: "הרגלים" },
 ];
 
 export function NavLinks() {

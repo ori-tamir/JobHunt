@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalog, getMyData } from "@/lib/data";
+import { getCatalog, getMyData, scoreContext } from "@/lib/data";
 import { summarize } from "@/lib/scoring";
 import { Shell } from "@/components/Shell";
 import { Leds } from "@/components/Board";
@@ -20,7 +20,7 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
   const topic = topics.find((t) => t.slug === slug);
   if (!topic) notFound();
 
-  const [s] = summarize([topic], tasks, mine!.progress, mine!.states, { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, goals: mine!.goals });
+  const [s] = summarize([topic], tasks, mine!.progress, mine!.states, scoreContext(mine!));
   const list = tasks.filter((t) => t.topic_id === topic.id).sort((a, b) => a.sort_order - b.sort_order);
 
   return (
@@ -56,6 +56,12 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
               {s.done} מתוך {s.total} · כ־{Math.round(s.minutesLeft / 6) / 10} שעות נשארו
             </p>
           </div>
+        )}
+        {s.badInterviews > 0 && (
+          <p className="mt-4 rounded-lg border border-warm/40 bg-warm-soft px-4 py-2.5 text-sm text-ink-soft">
+            <span className="font-semibold text-warm">הלך פחות טוב בראיון.</span> הנושא עלה בסדר העדיפויות, ויחזור לרגיל
+            אחרי שתעשה כאן משימה. <Link href="/interviews" className="link-grow text-accent-2">ליומן</Link>
+          </p>
         )}
       </header>
 

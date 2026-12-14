@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalog, getMyData } from "@/lib/data";
+import { getCatalog, getInterviews, getMyData, scoreContext } from "@/lib/data";
 import { daysUntil, pickNext, summarize } from "@/lib/scoring";
 import { WEIGHT_LABEL } from "@/lib/types";
 import { Shell } from "@/components/Shell";
@@ -16,9 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">) {
 
 export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const { id } = await params;
-  const [{ topics, tasks }, mine] = await Promise.all([getCatalog(), getMyData()]);
+  const [{ topics, tasks }, mine, allLogs] = await Promise.all([getCatalog(), getMyData(), getInterviews()]);
   const goal = mine!.goals.find((g) => g.id === id);
   if (!goal) notFound();
+  const logs = allLogs.filter((l) => l.goal_id === goal.id);
 
   const inGoal = new Set(goal.topics.map((t) => t.topic_id));
   const summaries = summarize(
@@ -26,7 +27,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
     tasks,
     mine!.progress,
     mine!.states,
-    { preferredLanguages: mine!.profile.preferred_languages, roleIds: mine!.roleIds, focusGoal: goal },
+    { ...scoreContext(mine!), focusGoal: goal },
   );
   const order = { essential: 0, important: 1, nice: 2 } as const;
   summaries.sort((a, b) => order[a.goalWeight!] - order[b.goalWeight!] || b.score - a.score);
@@ -127,6 +128,37 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           goalId={goal.id}
           options={topics.filter((t) => t.side !== "habit" && !inGoal.has(t.id)).map((t) => ({ id: t.id, name_he: t.name_he }))}
         />
+      </section>
+
+      <section className="mt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-extrabold">ראיונות במשרה הזו</h2>
+          <Link href={`/interviews/new?job=${goal.id}`} className="link-grow text-sm text-accent-2">
+            + רישום ראיון
+          </Link>
+        </div>
+        {logs.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">אחרי הראיון, רושמים כאן מה שאלו. נושא שהלך רע יקבל עדיפות.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {logs.map((l) => (
+              <li key={l.id}>
+                <Link
+                  href={`/interviews#log-${l.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 transition-colors duration-200 hover:border-line-strong"
+                >
+                  <span className="min-w-0 truncate">
+                    {l.stage ?? "ראיון"}
+                    {l.lessons && <span className="text-muted"> · {l.lessons.split("\n")[0]}</span>}
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] text-muted" dir="ltr">
+                    {l.date.split("-").reverse().join(".")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <JobControls goalId={goal.id} closed={closed} interviewDate={goal.interview_date} stage={goal.stage} />

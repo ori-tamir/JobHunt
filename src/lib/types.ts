@@ -106,3 +106,29 @@ export const RESULT_LABEL: Record<TaskResult, string> = {
   hint: "עם רמז",
   no: "לא הצלחתי",
 };
+
+export type InterviewKind = "real" | "mock";
+export type InterviewResult = "pending" | "passed" | "failed";
+
+export type InterviewLog = {
+  id: string;
+  goal_id: string | null;
+  company_role: string | null;
+  kind: InterviewKind | null;
+  stage: string | null;
+  asked: string | null;
+  went_well: string | null;
+  went_badly: string | null;
+  lessons: string | null;
+  result: InterviewResult | null;
+  date: string;
+  topics: { topic_id: number; went_badly: boolean }[];
+  habits: { topic_id: number; kept: boolean }[];
+};
+
+export const KIND_LABEL: Record<InterviewKind, string> = { real: "ראיון אמיתי", mock: "ראיון דמה" };
+export const INTERVIEW_RESULT_LABEL: Record<InterviewResult, string> = {
+  pending: "מחכה לתשובה",
+  passed: "עברתי",
+  failed: "לא עברתי",
+};
