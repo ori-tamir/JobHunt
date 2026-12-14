@@ -20,7 +20,7 @@ export function NavLinks() {
           return (
             <span key={l.label} className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-muted/70">
               {l.label}
-              <span className="text-[11px]">בקרוב</span>
+              <span className="font-mono text-[10px]">SOON</span>
             </span>
           );
         }
@@ -30,10 +30,10 @@ export function NavLinks() {
             key={l.href}
             href={l.href}
             className={`relative rounded-md px-3 py-2 text-[15px] transition-colors duration-200 ${
-              active ? "bg-surface font-semibold text-ink shadow-[0_1px_0_var(--line)]" : "text-ink-soft hover:bg-line/50 hover:text-ink"
+              active ? "bg-trace font-semibold text-ink" : "text-ink-soft hover:bg-trace/50 hover:text-accent-2"
             }`}
           >
-            {active && <span className="absolute inset-y-2 right-0 w-0.5 rounded-full bg-accent" />}
+            {active && <span className="absolute top-1/2 -left-[21px] max-md:hidden h-2 w-2 -translate-y-1/2 rounded-full bg-accent-2 shadow-[0_0_8px_var(--accent)]" />}
             {l.label}
           </Link>
         );

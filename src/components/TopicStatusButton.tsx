@@ -9,7 +9,7 @@ export function TopicStatusButton({ topicId, closed }: { topicId: number; closed
     <button
       disabled={pending}
       onClick={() => start(() => setTopicStatus(topicId, closed ? "in_progress" : "closed"))}
-      className="shrink-0 rounded-full border border-line px-4 py-2 text-sm text-ink-soft transition-all duration-200 hover:border-line-strong hover:text-ink active:scale-95 disabled:opacity-50"
+      className="shrink-0 rounded-lg border border-line px-4 py-2 text-sm text-ink-soft transition-all duration-200 hover:border-accent-2 hover:text-accent-2 active:scale-95 disabled:opacity-50"
     >
       {closed ? "פתיחה מחדש" : "סגירת הנושא"}
     </button>

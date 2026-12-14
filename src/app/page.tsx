@@ -5,6 +5,7 @@ import { Shell, Logo } from "@/components/Shell";
 import { ProgressBar } from "@/components/ProgressBar";
 import { NextTaskCard } from "@/components/NextTaskCard";
 import { EnTag } from "@/components/Tag";
+import { Leds, Traces } from "@/components/Board";
 
 export default async function Home() {
   const user = await getUser();
@@ -25,14 +26,14 @@ export default async function Home() {
       <div className="stagger space-y-10">
         <header>
           <p className="text-sm text-muted">{greeting()}{name ? `, ${name}` : ""}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold leading-tight md:text-4xl">מה עושים עכשיו</h1>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight md:text-[44px]">מה עושים עכשיו</h1>
         </header>
 
         {next?.nextTask ? (
           <NextTaskCard task={next.nextTask} topic={next.topic} position={next.done + 1} of={next.total} />
         ) : (
           <div className="rounded-2xl border border-line bg-surface p-8 text-center">
-            <p className="font-display text-2xl">סיימת את כל המשימות הפתוחות</p>
+            <p className="text-2xl font-extrabold">סיימת את כל המשימות הפתוחות</p>
             <p className="mt-2 text-ink-soft">אפשר לפתוח מחדש נושא שסגרת, או לחכות לנושאים חדשים.</p>
           </div>
         )}
@@ -48,8 +49,8 @@ export default async function Home() {
         {weakest.length > 0 && (
           <section>
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-bold">איפה כדאי להשקיע</h2>
-              <Link href="/topics" className="link-grow text-sm text-ink-soft hover:text-ink">
+              <h2 className="text-xl font-extrabold">איפה כדאי להשקיע</h2>
+              <Link href="/topics" className="link-grow text-sm text-ink-soft hover:text-accent-2">
                 כל הנושאים
               </Link>
             </div>
@@ -58,21 +59,21 @@ export default async function Home() {
                 <li key={s.topic.id}>
                   <Link
                     href={`/topics/${s.topic.slug}`}
-                    className="group flex items-center gap-4 px-5 py-4 transition-colors duration-200 hover:bg-paper"
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors duration-200 hover:bg-trace/40"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{s.topic.name_he}</p>
+                      <p className="font-semibold transition-colors group-hover:text-accent-2">{s.topic.name_he}</p>
                       <div className="mt-1">
                         <EnTag>{s.topic.name_en}</EnTag>
                       </div>
                     </div>
-                    <div className="w-28 shrink-0">
-                      <ProgressBar value={s.total ? s.done / s.total : 0} />
-                      <p className="mt-1.5 text-xs text-muted">
-                        {s.done} מתוך {s.total}
+                    <div className="shrink-0">
+                      <Leds states={s.leds} label={`${s.done} מתוך ${s.total}`} />
+                      <p className="mt-1.5 font-mono text-[11px] text-muted" dir="ltr">
+                        {s.done}/{s.total}
                       </p>
                     </div>
-                    <span className="text-muted transition-transform duration-300 group-hover:-translate-x-1">←</span>
+                    <span className="text-muted transition-all duration-300 group-hover:-translate-x-1 group-hover:text-accent-2">←</span>
                   </Link>
                 </li>
               ))}
@@ -88,7 +89,7 @@ function Stat({ label, value, sub, children }: { label: string; value: string; s
   return (
     <div className="bg-surface px-4 py-4 sm:px-5">
       <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{value}</p>
+      <p className="mt-1 font-mono text-2xl tabular-nums text-accent-2 sm:text-3xl">{value}</p>
       {sub && <p className="text-xs text-muted">{sub}</p>}
       {children}
     </div>
@@ -108,16 +109,18 @@ async function Landing() {
   const { topics, tasks } = await getCatalog();
   const technical = topics.filter((t) => t.side === "technical");
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-6 py-8">
+    <div className="relative min-h-screen overflow-hidden">
+      <Traces />
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-3xl flex-col px-6 py-8">
       <header className="flex items-center justify-between">
         <Logo />
-        <Link href="/login" className="rounded-full px-4 py-2 text-sm text-ink-soft transition-colors hover:bg-line/60 hover:text-ink">
+        <Link href="/login" className="rounded-lg border border-line px-4 py-2 text-sm text-ink-soft transition-colors hover:border-accent-2 hover:text-accent-2">
           כניסה
         </Link>
       </header>
       <main className="stagger flex flex-1 flex-col justify-center py-16">
-        <p className="text-sm font-semibold text-accent">הכנה לראיונות עבודה</p>
-        <h1 className="mt-3 max-w-xl font-display text-4xl font-bold leading-[1.15] md:text-5xl">
+        <p className="font-mono text-[12px] text-accent-2" dir="ltr">INTERVIEW PREP · EE / CE / CS</p>
+        <h1 className="mt-3 max-w-xl text-4xl font-extrabold leading-[1.08] md:text-[52px]">
           צעד אחד ברור בכל יום, עד הראיון.
         </h1>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
@@ -127,20 +130,21 @@ async function Landing() {
         <div className="mt-8">
           <Link
             href="/login?mode=signup"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink transition-all duration-200 hover:gap-3 hover:shadow-lg active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 font-bold text-accent-ink transition-all duration-200 hover:gap-3 hover:bg-accent-2 hover:shadow-[0_0_22px_-2px_var(--accent)] active:scale-[0.98]"
           >
             להתחיל בחינם <span aria-hidden>←</span>
           </Link>
         </div>
         <ul className="mt-14 flex flex-wrap gap-2">
           {technical.slice(0, 10).map((t) => (
-            <li key={t.id} className="rounded-full border border-line px-3 py-1 text-sm text-ink-soft transition-colors hover:border-line-strong hover:text-ink">
+            <li key={t.id} className="rounded-lg border border-line bg-surface/70 px-3 py-1 text-sm text-ink-soft transition-colors hover:border-accent hover:text-accent-2">
               {t.name_he}
             </li>
           ))}
           <li className="px-2 py-1 text-sm text-muted">ועוד</li>
         </ul>
       </main>
+      </div>
     </div>
   );
 }

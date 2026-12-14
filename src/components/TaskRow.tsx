@@ -52,18 +52,18 @@ export function TaskRow({
 
   return (
     <li
-      className={`group relative rounded-xl border bg-surface px-4 py-4 transition-all duration-300 ease-out-soft hover:-translate-y-px hover:border-line-strong hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)] sm:px-5 ${
-        isNext ? "border-accent/50 ring-1 ring-accent/20" : "border-line"
-      } ${asking ? "ring-2 ring-warm/40" : ""}`}
+      className={`group relative rounded-xl border bg-surface px-4 py-4 transition-all duration-300 ease-out-soft hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_14px_30px_-18px_#000] sm:px-5 ${
+        isNext ? "pins border-accent/70" : "border-line"
+      } ${asking ? "ring-1 ring-accent-2/60" : ""}`}
     >
       <div className="flex gap-4">
         <div
           className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors duration-300 ${
             done
-              ? "border-accent bg-accent text-accent-ink"
+              ? "border-accent-2 bg-accent-2 text-accent-ink shadow-[0_0_12px_var(--accent)]"
               : result === "no"
-                ? "border-warm/60 text-warm"
-                : "border-line-strong text-muted"
+                ? "border-warm/70 text-warm"
+                : "border-line-strong font-mono text-muted"
           }`}
         >
           {done ? (
@@ -89,7 +89,7 @@ export function TaskRow({
             {task.languages.map((l) => (
               <EnTag key={l}>{l}</EnTag>
             ))}
-            {isNext && <span className="rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent">הבא בתור</span>}
+            {isNext && <span className="rounded bg-accent-soft px-1.5 py-0.5 font-mono text-[11px] text-accent-2">NEXT</span>}
           </div>
 
           {task.url ? (
@@ -98,7 +98,7 @@ export function TaskRow({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => signedIn && setAwaiting(true)}
-              className={`mt-1.5 inline-flex items-start gap-1.5 text-[17px] font-semibold leading-snug ${done ? "text-ink-soft" : "text-ink"}`}
+              className={`mt-1.5 inline-flex items-start gap-1.5 text-[17px] font-semibold leading-snug ${done ? "text-ink-soft" : "text-ink"} hover:text-accent-2 transition-colors`}
             >
               <span className="link-grow">{task.title_he}</span>
               <svg width="12" height="12" viewBox="0 0 12 12" className="mt-1.5 shrink-0 text-muted transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -113,7 +113,7 @@ export function TaskRow({
 
           {signedIn && (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {asking && <span className="ml-1 text-sm font-semibold text-warm rise">איך הלך?</span>}
+              {asking && <span className="ml-1 text-sm font-semibold text-accent-2 rise">איך הלך?</span>}
               {RESULTS.map((r) => {
                 const selected = result === r;
                 return (
@@ -122,12 +122,12 @@ export function TaskRow({
                     onClick={() => choose(r)}
                     disabled={pending}
                     aria-pressed={selected}
-                    className={`rounded-full border px-3 py-1 text-sm transition-all duration-200 active:scale-95 ${
+                    className={`rounded-lg border px-3 py-1 text-sm transition-all duration-200 active:scale-95 ${
                       selected
                         ? r === "no"
-                          ? "border-warm/50 bg-warm-soft text-warm"
+                          ? "border-warm/60 bg-warm-soft text-warm"
                           : "border-accent bg-accent text-accent-ink"
-                        : "border-line text-ink-soft hover:border-line-strong hover:bg-paper hover:text-ink"
+                        : "border-line text-ink-soft hover:border-accent-2 hover:text-accent-2"
                     }`}
                   >
                     {RESULT_LABEL[r]}
@@ -136,7 +136,7 @@ export function TaskRow({
               })}
               <button
                 onClick={() => setNotesOpen((o) => !o)}
-                className="mr-auto rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:text-ink"
+                className="mr-auto rounded-lg px-2.5 py-1 text-sm text-muted transition-colors hover:text-accent-2"
               >
                 {notesOpen ? "הסתרת הערות" : savedNote ? "ההערות שלי" : "+ הערה"}
               </button>
@@ -155,7 +155,7 @@ export function TaskRow({
                 }}
                 rows={2}
                 placeholder="מה למדתי, איפה נתקעתי, מה לזכור לראיון"
-                className="w-full resize-y rounded-lg border border-line bg-paper px-3 py-2 text-[15px] leading-relaxed outline-none transition-colors placeholder:text-muted/70 focus:border-accent/60"
+                className="w-full resize-y rounded-lg border border-line bg-panel px-3 py-2 text-[15px] leading-relaxed outline-none transition-colors placeholder:text-muted/70 focus:border-accent/60"
               />
               <p className="mt-1 text-xs text-muted">{note !== savedNote ? "נשמר כשיוצאים מהשדה" : savedNote ? "נשמר" : ""}</p>
             </div>

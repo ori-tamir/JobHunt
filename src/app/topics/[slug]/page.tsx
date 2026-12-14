@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCatalog, getMyData } from "@/lib/data";
 import { summarize } from "@/lib/scoring";
 import { Shell } from "@/components/Shell";
-import { ProgressBar } from "@/components/ProgressBar";
+import { Leds } from "@/components/Board";
 import { TaskRow } from "@/components/TaskRow";
 import { TopicStatusButton } from "@/components/TopicStatusButton";
 import { EnTag } from "@/components/Tag";
@@ -25,13 +25,13 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
 
   return (
     <Shell>
-      <Link href="/topics" className="group inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
+      <Link href="/topics" className="group inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-accent-2">
         <span className="transition-transform duration-300 group-hover:translate-x-1">→</span> נושאים
       </Link>
 
       <header className="rise mt-4">
-        <p className="text-sm text-muted">{topic.domain?.name_he}</p>
-        <h1 className="mt-1 font-display text-3xl font-bold leading-tight md:text-4xl">{topic.name_he}</h1>
+        <p className="text-sm text-accent-2">{topic.domain?.name_he}</p>
+        <h1 className="mt-1 text-3xl font-extrabold leading-tight md:text-[44px]">{topic.name_he}</h1>
         <div className="mt-2">
           <EnTag>{topic.name_en}</EnTag>
         </div>
@@ -39,10 +39,10 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
 
         <div className="mt-5 flex flex-wrap gap-1.5">
           {topic.all_roles ? (
-            <span className="rounded-full bg-line/60 px-2.5 py-1 text-xs text-ink-soft">כל התפקידים</span>
+            <span className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-soft">כל התפקידים</span>
           ) : (
             topic.roles.map((r) => (
-              <span key={r.name_he} className="rounded-full bg-line/60 px-2.5 py-1 text-xs text-ink-soft">
+              <span key={r.name_he} className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-soft">
                 {r.name_he}
               </span>
             ))
@@ -51,7 +51,7 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
 
         {s.total > 0 && (
           <div className="mt-6 flex items-center gap-4">
-            <ProgressBar value={s.done / s.total} className="max-w-xs flex-1" />
+            <Leds states={s.leds} label={`${s.done} מתוך ${s.total}`} />
             <p className="text-sm text-muted">
               {s.done} מתוך {s.total} · כ־{Math.round(s.minutesLeft / 6) / 10} שעות נשארו
             </p>
@@ -79,7 +79,7 @@ export default async function TopicPage({ params }: PageProps<"/topics/[slug]">)
       )}
 
       {list.length > 0 && (
-        <footer className="mt-10 flex items-center justify-between border-t border-line pt-6">
+        <footer className="mt-10 flex items-center justify-between border-t border-trace pt-6">
           <p className="text-sm text-muted">מרגיש שאתה שולט בנושא? אתה מחליט מתי לסגור אותו.</p>
           <TopicStatusButton topicId={topic.id} closed={s.status === "closed"} />
         </footer>

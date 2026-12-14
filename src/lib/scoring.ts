@@ -22,6 +22,8 @@ export type TopicSummary = {
   status: TopicState["status"];
   nextTask: Task | null;
   minutesLeft: number;
+  /** one entry per task in order, for the LED row */
+  leds: ("on" | "miss" | "off")[];
 };
 
 export function summarize(
@@ -46,8 +48,10 @@ export function summarize(
     let done = 0;
     let minutesLeft = 0;
     let nextTask: Task | null = null;
+    const leds: TopicSummary["leds"] = [];
     for (const task of list) {
       const p = progress.get(task.id);
+      leds.push(!p?.done ? "off" : p.result === "no" ? "miss" : "on");
       if (p?.done) {
         done++;
         earned += p.result ? RESULT_VALUE[p.result] : 1;
@@ -66,7 +70,7 @@ export function summarize(
     const status = state?.status ?? (done > 0 ? "in_progress" : "not_started");
     const priority = state?.priority_override ?? topic.default_priority;
     const score = status === "closed" || total === 0 ? 0 : PRIORITY_WEIGHT[priority] * weakness;
-    return { topic, total, done, weakness, score, status, nextTask: status === "closed" ? null : nextTask, minutesLeft };
+    return { topic, total, done, weakness, score, status, nextTask: status === "closed" ? null : nextTask, minutesLeft, leds };
   });
 }
 
