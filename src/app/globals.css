@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+
+:root {
+  color-scheme: dark;
+  --paper: #0d2a22;
+  --panel: #0a221b;
+  --surface: #0b1f19;
+  --ink: #eef3ee;
+  --ink-soft: #c3d4cb;
+  --muted: #8ea89c;
+  --line: #234c3d;
+  --line-strong: #346d58;
+  --trace: #1a4436;
+  --accent: #d39a4d;
+  --accent-2: #f2c27e;
+  --accent-ink: #1a1206;
+  --accent-soft: rgba(211, 154, 77, 0.13);
+  --warm: #e8876a;
+  --warm-soft: rgba(232, 135, 106, 0.12);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-panel: var(--panel);
+  --color-trace: var(--trace);
+  --color-warm: var(--warm);
+  --color-warm-soft: var(--warm-soft);
+  --font-sans: var(--ff-body), system-ui, sans-serif;
+  --font-display: var(--ff-body), system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--ff-body), system-ui, sans-serif;
+  font-feature-settings: "kern";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- board details --- */
+.led {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #1f3f34;
+  transition: background-color 0.4s, box-shadow 0.4s;
+}
+.led-on {
+  background: var(--accent-2);
+  box-shadow: 0 0 8px var(--accent);
+}
+.led-miss {
+  background: var(--warm);
+  box-shadow: 0 0 6px rgba(232, 135, 106, 0.5);
+}
+
+/* copper pins on the sides of a chip-shaped card */
+.pins {
+  position: relative;
+}
+.pins::before,
+.pins::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  width: 8px;
+  background: repeating-linear-gradient(var(--accent) 0 6px, transparent 6px 16px);
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+.pins::before {
+  right: -9px;
+}
+.pins::after {
+  left: -9px;
+}
+.pins:hover::before,
+.pins:hover::after {
+  opacity: 1;
+}
+
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* --- motion --- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rise {
+  animation: rise 0.5s var(--ease-out-soft) both;
+}
+
+.stagger > * {
+  animation: rise 0.45s var(--ease-out-soft) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(7) { animation-delay: 240ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 280ms; }
+
+.pop {
+  animation: pop 0.35s var(--ease-out-soft);
+}
+
+.check-path {
+  stroke-dasharray: 16;
+  animation: draw 0.3s 0.05s var(--ease-out-soft) both;
+}
+
+/* underline that grows from the reading start (right in RTL) */
+.link-grow {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  transition: background-size 0.3s var(--ease-out-soft);
+}
+.link-grow:hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
