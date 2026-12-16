@@ -36,6 +36,15 @@ export const TOPIC_KEYWORDS: Record<string, string[]> = {
   "soc-power-analysis": ["power analysis", "low power", "low-power", "power consumption", "power management", "UPF", "PrimePower", "צריכת הספק"],
   "computer-networks": ["networking", "networks", "TCP/IP", "TCP", "UDP", "sockets", "routing", "OSI", "רשתות תקשורת", "רשתות"],
   "circuit-analysis": ["analog", "circuit design", "circuits", "op-amp", "op amp", "PCB", "schematics", "board design", "power supply", "signal integrity", "SPICE", "מעגלים", "אנלוגי"],
+  "signals-and-dsp": ["DSP", "signal processing", "FFT", "FIR", "IIR", "filters", "sampling", "Fourier", "MATLAB", "עיבוד אותות", "מסננים"],
+  "machine-learning-basics": ["machine learning", "deep learning", "neural networks", "PyTorch", "TensorFlow", "scikit-learn", "AI", "למידת מכונה", "בינה מלאכותית"],
+  "amplifiers-and-feedback": ["analog design", "amplifier", "amplifiers", "op-amp", "opamp", "OTA", "feedback", "LNA", "bandgap", "מגבר", "מגברים", "אנלוגי"],
+  "data-converters": ["ADC", "DAC", "data converter", "data converters", "SAR", "sigma-delta", "ממיר", "ממירים"],
+  "rf-and-transmission-lines": ["RF", "microwave", "S-parameters", "impedance matching", "transmission line", "antenna", "Smith chart", "signal integrity", "תדר רדיו", "אנטנה"],
+  "switching-power-converters": ["power electronics", "DC-DC", "buck", "boost", "flyback", "PMIC", "power supply", "LDO", "ספק כוח", "אלקטרוניקת הספק"],
+  "semiconductor-process-and-yield": ["process engineer", "yield", "fab", "lithography", "etch", "deposition", "wafer", "CMP", "תפוקה", "פאב", "ייצור שבבים"],
+  "manufacturing-test-and-spc": ["DFT", "ATE", "scan", "BIST", "JTAG", "SPC", "test program", "product engineer", "Cpk", "בדיקות ייצור"],
+  "layout-basics": ["layout", "DRC", "LVS", "Virtuoso", "Calibre", "custom layout", "עימוד"],
 };
 
 /** Role keywords, keyed by roles.name_he. */
