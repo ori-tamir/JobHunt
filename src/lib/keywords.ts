@@ -18,6 +18,10 @@ export const TOPIC_KEYWORDS: Record<string, string[]> = {
     "computer architecture", "CPU architecture", "microarchitecture", "pipeline", "cache", "caches", "memory hierarchy", "ARM", "RISC-V", "x86",
     "ארכיטקטורת מחשבים", "מיקרו-ארכיטקטורה", "זיכרון מטמון",
   ],
+  "digital-logic-design": [
+    "digital design", "digital logic", "logic design", "digital systems", "Boolean algebra", "Karnaugh", "combinational logic",
+    "logic gates", "two's complement", "fixed point", "fixed-point", "תכן לוגי", "תכנון לוגי", "מערכות ספרתיות", "לוגיקה ספרתית", "אלגברה בוליאנית",
+  ],
   "fsm-setup-and-hold-time": [
     "digital design", "digital logic", "logic design", "state machine", "state machines", "FSM", "timing", "setup time", "hold time", "setup and hold", "STA",
     "static timing analysis", "clock domain crossing", "CDC", "תכנון לוגי", "לוגיקה ספרתית", "מכונות מצבים",
